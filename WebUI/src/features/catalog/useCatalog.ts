@@ -6,6 +6,9 @@ const searchDelay = 300
 
 export type FollowFailure = 'limit' | 'gone' | 'changed' | 'tooMany' | 'unreachable'
 
+/** Enough to follow a vendor or open its picker, whether it came from a tile or a custom page. */
+export type VendorRef = Pick<CatalogVendor, 'id' | 'name'>
+
 export interface Picker {
   vendorId: string
   vendorName: string
@@ -29,8 +32,8 @@ export interface UseCatalog {
   failure: { vendorId: string; vendorName: string; reason: FollowFailure } | null
   /** The latest change in words, for the screen reader announcement. */
   announcement: string
-  follow: (vendor: CatalogVendor) => void
-  openPicker: (vendor: CatalogVendor) => void
+  follow: (vendor: VendorRef) => void
+  openPicker: (vendor: VendorRef) => void
   closePicker: () => void
   saveComponents: (componentIds: string[]) => void
   unfollow: () => void
@@ -39,6 +42,8 @@ export interface UseCatalog {
 interface Options {
   /** Called when a request shows the session has ended. */
   onSignedOut?: () => void
+  /** Called after any follow change is saved, so other lists on the screen can reload. */
+  onFollowsChanged?: () => void
   load?: (query: CatalogQuery, signal: AbortSignal) => Promise<Catalog>
   loadVendor?: (vendorId: string, signal: AbortSignal) => Promise<CatalogVendorDetail>
   setFollows?: (vendorId: string, componentIds: string[] | null) => Promise<CatalogVendorDetail>
@@ -70,6 +75,7 @@ function withFollowCounts(vendor: CatalogVendor, detail: CatalogVendorDetail): C
  */
 export function useCatalog({
   onSignedOut,
+  onFollowsChanged,
   load = api.getCatalog,
   loadVendor = api.getCatalogVendor,
   setFollows = api.setFollows,
@@ -164,7 +170,7 @@ export function useCatalog({
   )
 
   const follow = useCallback(
-    ({ id, name }: CatalogVendor) => {
+    ({ id, name }: VendorRef) => {
       pickerRequest.current?.abort()
       setPicker(null)
       setBusy(true)
@@ -173,6 +179,7 @@ export function useCatalog({
         .then((detail) => {
           showDetail(detail)
           reload()
+          onFollowsChanged?.()
           // Following everything first means one click is enough; the picker narrows it down.
           setPicker({ vendorId: id, vendorName: name, detail })
           setAnnouncement(`Following ${name}. Choose the components you use.`)
@@ -180,11 +187,11 @@ export function useCatalog({
         .catch((e: unknown) => fail(e, id, name))
         .finally(() => setBusy(false))
     },
-    [setFollows, showDetail, reload, fail],
+    [setFollows, showDetail, reload, onFollowsChanged, fail],
   )
 
   const openPicker = useCallback(
-    ({ id, name }: CatalogVendor) => {
+    ({ id, name }: VendorRef) => {
       setFailure(null)
       loadPicker(id, name)
     },
@@ -208,6 +215,7 @@ export function useCatalog({
         .then((detail) => {
           showDetail(detail)
           reload()
+          onFollowsChanged?.()
           setPicker(null)
           setAnnouncement(`Saved your components for ${vendorName}.`)
         })
@@ -218,7 +226,7 @@ export function useCatalog({
         })
         .finally(() => setBusy(false))
     },
-    [picker, setFollows, showDetail, reload, fail, loadPicker],
+    [picker, setFollows, showDetail, reload, onFollowsChanged, fail, loadPicker],
   )
 
   const unfollow = useCallback(() => {
@@ -230,12 +238,13 @@ export function useCatalog({
       .then(() => {
         setVendors((list) => list?.map((v) => (v.id === vendorId ? { ...v, followedComponentCount: 0 } : v)) ?? null)
         reload()
+        onFollowsChanged?.()
         setPicker(null)
         setAnnouncement(`Stopped following ${vendorName}.`)
       })
       .catch((e: unknown) => fail(e, vendorId, vendorName))
       .finally(() => setBusy(false))
-  }, [picker, removeFollows, reload, fail])
+  }, [picker, removeFollows, reload, onFollowsChanged, fail])
 
   return {
     vendors,

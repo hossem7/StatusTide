@@ -21,6 +21,38 @@ describe('api.getDashboard', () => {
   })
 })
 
+describe('problem details', () => {
+  it('keeps the problem details of a failed response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json(
+          { status: 422, detail: 'That page has no feed we can read.', reason: 'notAFeed' },
+          { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    )
+
+    const error = (await api.previewCustomPage('status.nimbusmail.example').catch((e: unknown) => e)) as ApiError
+
+    expect(error.status).toBe(422)
+    expect(error.problem).toMatchObject({ detail: 'That page has no feed we can read.', reason: 'notAFeed' })
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/custom-pages/preview',
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ url: 'status.nimbusmail.example' }) }),
+    )
+  })
+
+  it('has no problem details when the body is not JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { status: 502, headers: { 'Content-Type': 'text/html' } })))
+
+    const error = (await api.addCustomPage('status.nimbusmail.example').catch((e: unknown) => e)) as ApiError
+
+    expect(error.status).toBe(502)
+    expect(error.problem).toBeNull()
+  })
+})
+
 describe('session calls', () => {
   const me = { id: 'id', isGuest: true, email: null, guestExpiresAt: '2026-12-02T12:00:00Z' }
 

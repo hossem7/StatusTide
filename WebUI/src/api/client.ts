@@ -1,13 +1,41 @@
-import type { AuthResponse, Catalog, CatalogQuery, CatalogVendorDetail, Dashboard, DemoOutage, Incident, Me } from './types'
+import type {
+  AuthResponse,
+  Catalog,
+  CatalogQuery,
+  CatalogVendorDetail,
+  CustomPagePreview,
+  CustomPages,
+  Dashboard,
+  DemoOutage,
+  Incident,
+  Me,
+  Problem,
+} from './types'
 
-/** A response other than 2xx. `status` lets screens tell "not signed in" from "server down". */
+/**
+ * A response other than 2xx. `status` lets screens tell "not signed in" from "server down", and
+ * `problem` holds the server's problem details when it sent any.
+ */
 export class ApiError extends Error {
   readonly status: number
+  readonly problem: Problem | null
 
-  constructor(status: number, method: string, path: string) {
+  constructor(status: number, method: string, path: string, problem: Problem | null = null) {
     super(`${method} ${path} returned ${status}`)
     this.name = 'ApiError'
     this.status = status
+    this.problem = problem
+  }
+}
+
+/** The problem details in a failed response, or null when the body is something else. */
+async function readProblem(response: Response): Promise<Problem | null> {
+  if (!response.headers.get('Content-Type')?.includes('json')) return null
+  try {
+    const body: unknown = await response.json()
+    return typeof body === 'object' && body !== null && !Array.isArray(body) ? (body as Problem) : null
+  } catch {
+    return null
   }
 }
 
@@ -46,7 +74,7 @@ async function request<T>(method: string, path: string, options: RequestOptions 
     response = await send(method, path, options)
   }
   if (!response.ok) {
-    throw new ApiError(response.status, method, path)
+    throw new ApiError(response.status, method, path, await readProblem(response))
   }
   // Some answers, such as 204 from sign-out, have no body.
   const text = await response.text()
@@ -142,6 +170,20 @@ export const api = {
       body: componentIds === null ? {} : { componentIds },
     }),
   unfollow: (vendorId: string) => request<void>('DELETE', `/api/follows/${encodeURIComponent(vendorId)}`),
+  /** The status pages this user added by URL and still follows. */
+  getCustomPages: (signal?: AbortSignal) => request<CustomPages>('GET', '/api/custom-pages', { signal }),
+  /**
+   * Looks for a feed at the URL and lists what it has, saving nothing. Can take up to 30 seconds.
+   * 403 for guests, 422 with a reason when no feed can be read there, 503 when the check didn't finish.
+   */
+  previewCustomPage: (url: string, signal?: AbortSignal) =>
+    request<CustomPagePreview>('POST', '/api/custom-pages/preview', { body: { url }, signal }),
+  /**
+   * Finds the feed again and follows all of it. The same errors as the preview, plus 409 when the
+   * page is in the catalog (with its `vendorId`) or a limit is reached.
+   */
+  addCustomPage: (url: string, signal?: AbortSignal) =>
+    request<CatalogVendorDetail>('POST', '/api/custom-pages', { body: { url }, signal }),
   /** 404 when the incident doesn't exist or the user may not see it. */
   getIncident: (incidentId: string, signal?: AbortSignal) =>
     request<Incident>('GET', `/api/incidents/${encodeURIComponent(incidentId)}`, { signal }),

@@ -4,7 +4,7 @@
 
 One dashboard for the status of every service your stack depends on, with independent checks running alongside each vendor's official status page.
 
-> **Project status: in development, not deployed yet.** Working today and runnable locally with Docker Compose: the ingestion pipeline, the live dashboard, the demo vendor you can break on purpose, guest mode, accounts, the service catalog, rate limits, our own checks every minute, the incident page with the "caught early" comparison, readers for Statuspage, Slack, Google Cloud and RSS or Atom feeds, and the backend for adding your own status page by URL behind an SSRF guard. The AWS infrastructure is written in Terraform ([`infra/`](infra/README.md)) but not applied yet. Next: the screen for custom pages, AI summaries and alerts. The AWS deploy comes last. Progress is tracked in [milestones](https://github.com/hossem7/StatusTide/milestones) and [issues](https://github.com/hossem7/StatusTide/issues).
+> **Project status: in development, not deployed yet.** Working today and runnable locally with Docker Compose: the ingestion pipeline, the live dashboard, the demo vendor you can break on purpose, guest mode, accounts, the service catalog, rate limits, our own checks every minute, the incident page with the "caught early" comparison, readers for Statuspage, Slack, Google Cloud and RSS or Atom feeds, and adding your own status page by URL, checked through an SSRF guard. The AWS infrastructure is written in Terraform ([`infra/`](infra/README.md)) but not applied yet. Next: AI summaries and alerts. The AWS deploy comes last. Progress is tracked in [milestones](https://github.com/hossem7/StatusTide/milestones) and [issues](https://github.com/hossem7/StatusTide/issues).
 
 ## The problem
 
@@ -116,7 +116,7 @@ Each milestone ends with something that runs and can be demonstrated. Milestones
 | [M1: Foundation](https://github.com/hossem7/StatusTide/milestone/1) | Solution structure, Docker Compose, CI, database schema and migrations | Done |
 | [M2: Ingestion pipeline](https://github.com/hossem7/StatusTide/milestone/2) | Statuspage reader, scheduler, poll queue, workers and change detection | Done |
 | [M3: Core app](https://github.com/hossem7/StatusTide/milestone/3) | Live dashboard, demo vendor, guest mode, accounts, catalog, rate limits | Done |
-| [M4: Checks, readers and AI](https://github.com/hossem7/StatusTide/milestone/4) | Our own checks, incident page, more readers, custom status pages, AI summaries | Checks, incident page and readers done; custom pages in progress |
+| [M4: Checks, readers and AI](https://github.com/hossem7/StatusTide/milestone/4) | Our own checks, incident page, more readers, custom status pages, AI summaries | Checks, incident page, readers and custom pages done; AI summaries next |
 | [M5: Alerts and vendor vetting](https://github.com/hossem7/StatusTide/milestone/5) | Email and webhook alerts, format and terms review for every catalog vendor | Planned |
 | [M6: Launch](https://github.com/hossem7/StatusTide/milestone/6) | Terraform for all AWS infrastructure, AWS deployment, final documentation and a demo video | Terraform written, deploy last |
 

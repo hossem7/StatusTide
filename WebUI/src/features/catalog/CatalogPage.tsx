@@ -1,9 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import type { CatalogVendor } from '../../api/types'
+import { useCallback, useEffect, useRef, type ReactNode } from 'react'
+import type { CatalogVendor, CatalogVendorDetail } from '../../api/types'
 import { initialsOf } from '../dashboard/format'
-import { categories, categoryLabel, externalUrl, followSummary } from './catalogLabels'
+import { categories, categoryLabel, externalUrl, followSummary, pickerButtonId } from './catalogLabels'
 import { ComponentPicker } from './ComponentPicker'
-import { useCatalog, type FollowFailure, type UseCatalog } from './useCatalog'
+import { CustomPageSection } from './CustomPageSection'
+import { useCatalog, type FollowFailure, type UseCatalog, type VendorRef } from './useCatalog'
+import { useCustomPages } from './useCustomPages'
 import './Catalog.css'
 
 interface PageProps {
@@ -13,8 +15,33 @@ interface PageProps {
 }
 
 export function CatalogPage({ isGuest, onSignedOut, onCreateAccount }: PageProps) {
-  const catalog = useCatalog({ onSignedOut })
-  return <CatalogView {...catalog} isGuest={isGuest} onCreateAccount={onCreateAccount} />
+  // The catalog's picker opens a page right after it is added, and the page list reloads after
+  // the picker changes follows, so each hook needs the other. A ref breaks the loop.
+  const openPicker = useRef<(vendor: VendorRef) => void>(() => {})
+  const onAdded = useCallback((detail: CatalogVendorDetail) => openPicker.current({ id: detail.id, name: detail.name }), [])
+  const custom = useCustomPages({ enabled: !isGuest, onSignedOut, onAdded })
+  const catalog = useCatalog({ onSignedOut, onFollowsChanged: custom.reload })
+  useEffect(() => {
+    openPicker.current = catalog.openPicker
+  }, [catalog.openPicker])
+
+  return (
+    <CatalogView
+      {...catalog}
+      isGuest={isGuest}
+      onCreateAccount={onCreateAccount}
+      customPages={
+        <CustomPageSection
+          {...custom}
+          isGuest={isGuest}
+          catalogBusy={catalog.busy}
+          onCreateAccount={onCreateAccount}
+          onFollowCatalogVendor={catalog.follow}
+          onOpenPicker={catalog.openPicker}
+        />
+      }
+    />
+  )
 }
 
 function failureText(reason: FollowFailure, vendorName: string, isGuest: boolean): string {
@@ -33,8 +60,6 @@ function failureText(reason: FollowFailure, vendorName: string, isGuest: boolean
       return "We couldn't reach the server. Try again."
   }
 }
-
-const tileButtonId = (vendorId: string) => `catalog-follow-${vendorId}`
 
 /** The screen itself, with no requests or timers, so tests can render any state directly. */
 export function CatalogView({
@@ -56,13 +81,19 @@ export function CatalogView({
   unfollow,
   isGuest = false,
   onCreateAccount,
-}: UseCatalog & { isGuest?: boolean; onCreateAccount?: () => void }) {
+  customPages,
+}: UseCatalog & {
+  isGuest?: boolean
+  onCreateAccount?: () => void
+  /** The "Add a custom status page" section, below the tiles. */
+  customPages?: ReactNode
+}) {
   // Closing the picker removes the focused element, so focus goes back to the tile it came from.
   const pickerVendorId = picker?.vendorId
   const lastPickerVendorId = useRef(pickerVendorId)
   useEffect(() => {
     if (!pickerVendorId && lastPickerVendorId.current) {
-      document.getElementById(tileButtonId(lastPickerVendorId.current))?.focus()
+      document.getElementById(pickerButtonId(lastPickerVendorId.current))?.focus()
     }
     lastPickerVendorId.current = pickerVendorId
   }, [pickerVendorId])
@@ -164,6 +195,8 @@ export function CatalogView({
         </div>
       )}
 
+      {customPages}
+
       <p className="catalog__footnote">
         Statuses come from each vendor's public status page
         {statusPages.length === 0 && '.'}
@@ -219,7 +252,7 @@ function VendorTile({
         </div>
         {following ? (
           <button
-            id={tileButtonId(vendor.id)}
+            id={pickerButtonId(vendor.id)}
             type="button"
             className="button catalog-tile__following"
             aria-label={`Following ${vendor.name}, choose components`}
@@ -230,7 +263,7 @@ function VendorTile({
           </button>
         ) : (
           <button
-            id={tileButtonId(vendor.id)}
+            id={pickerButtonId(vendor.id)}
             type="button"
             className="button"
             aria-label={`Follow ${vendor.name}`}

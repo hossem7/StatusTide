@@ -253,6 +253,197 @@
   color: var(--text-secondary);
 }
 
+.custom-pages {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.custom-pages h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.custom-pages h3 {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.custom-pages__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.custom-pages__badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--text-control);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.custom-pages__guest,
+.custom-pages__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.custom-pages__guest p,
+.custom-pages__actions p {
+  flex: 1 1 260px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.custom-pages__form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-control);
+}
+
+.custom-pages__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.custom-pages__row input {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.custom-pages__row input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.custom-pages__row .button {
+  white-space: nowrap;
+}
+
+.custom-pages__wait,
+.custom-pages__note {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.custom-pages__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  counter-reset: step;
+}
+
+.custom-pages__steps li {
+  flex: 1 1 220px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  counter-increment: step;
+}
+
+.custom-pages__steps li span::before {
+  content: counter(step) '. ';
+}
+
+.custom-pages__steps li[data-found='true'] {
+  background: var(--status-operational-bg);
+  border-color: var(--status-operational-border);
+  color: var(--status-operational-ink);
+}
+
+.custom-pages__preview {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.custom-pages__preview-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.custom-pages__components {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.custom-pages__components li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bg-muted);
+  overflow-wrap: anywhere;
+}
+
+.custom-pages__yours {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The catalog's tile list grows sideways next to the picker. Here it sits in a column, where that
+   flex basis would become a 560px height. */
+.custom-pages__yours .catalog__tiles {
+  flex: none;
+}
+
+.custom-pages__yours h3 span {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.catalog-tile__title h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
   .catalog {
     padding: 16px 16px 32px;
@@ -265,5 +456,13 @@
 
   .catalog__search {
     flex-basis: 100%;
+  }
+
+  .custom-pages {
+    padding: 16px;
+  }
+
+  .custom-pages__row .button {
+    flex: 1 1 100%;
   }
 }

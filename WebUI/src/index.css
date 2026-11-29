@@ -31,6 +31,8 @@
   --status-operational: #067647;
   --status-operational-bg: #ecfdf3;
   --status-operational-dot: #17b26a;
+  --status-operational-border: #abefc6;
+  --status-operational-ink: #085d3a;
   --status-degraded: #b54708;
   --status-degraded-bg: #fffaeb;
   --status-outage: #b42318;
