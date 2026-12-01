@@ -99,6 +99,52 @@ export interface CatalogVendorDetail {
   components: CatalogComponent[]
 }
 
+// Mirrors the DTOs in StatusTide.Api/Features/CustomPages/CustomPagesQuery.cs.
+
+export type FeedFormat = 'statuspage' | 'rss' | 'slack' | 'google' | 'demo'
+
+export interface CustomPage {
+  id: string
+  /** The page's host. Never text from the page or the person who added it. */
+  name: string
+  feedUrl: string
+  /** Typed by a user: check it with externalUrl before linking to it. */
+  statusPageUrl: string
+  format: FeedFormat
+  componentCount: number
+  followedComponentCount: number
+}
+
+export interface CustomPages {
+  pages: CustomPage[]
+  /** How many custom pages one account can follow. */
+  limit: number
+}
+
+export interface CustomPagePreview {
+  feedUrl: string
+  statusPageUrl: string
+  name: string
+  format: FeedFormat
+  components: { name: string; status: ComponentStatus }[]
+  /** Set when the page is already in the catalog: follow it there instead. */
+  catalogVendorId: string | null
+  /** Set when this user already follows the page. */
+  followingVendorId: string | null
+}
+
+/** Why no feed could be read at a URL. Mirrors FeedNotDetectedReason in StatusTide.Contracts. */
+export type FeedRefusal = 'blocked' | 'unreachable' | 'notAFeed' | 'noComponents'
+
+/** RFC 9457 problem details, with the extensions our endpoints add. */
+export interface Problem {
+  title?: string
+  /** Written by our server for the person using the screen. */
+  detail?: string
+  reason?: FeedRefusal
+  vendorId?: string
+}
+
 // Mirrors DemoOutageDto in StatusTide.Api/Features/Demo/DemoController.cs.
 
 /**

@@ -15,7 +15,13 @@ export function categoryLabel(category: VendorCategory | null): string {
   return categories.find((c) => c.value === category)?.label ?? ''
 }
 
-export function followSummary({ componentCount, followedComponentCount }: CatalogVendor): string {
+/** The id of the button that opens a vendor's picker, so focus can go back to it when the picker closes. */
+export const pickerButtonId = (vendorId: string) => `catalog-follow-${vendorId}`
+
+export function followSummary({
+  componentCount,
+  followedComponentCount,
+}: Pick<CatalogVendor, 'componentCount' | 'followedComponentCount'>): string {
   if (followedComponentCount === componentCount) {
     return componentCount === 1 ? 'The 1 component' : `All ${componentCount} components`
   }
@@ -24,8 +30,8 @@ export function followSummary({ componentCount, followedComponentCount }: Catalo
 
 /**
  * The address to link to, or null when it can't be a link. Only absolute http and https addresses
- * qualify: the demo vendor's page is a local path with no screen yet, and custom pages (#16) will
- * make this value user-supplied, so a "javascript:" address must never reach an href.
+ * qualify: the demo vendor's page is a local path with no screen yet, and a custom page's address
+ * was typed by a user, so a "javascript:" address must never reach an href.
  */
 export function externalUrl(url: string): string | null {
   try {

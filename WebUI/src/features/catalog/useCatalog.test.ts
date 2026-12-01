@@ -106,7 +106,7 @@ describe('useCatalog', () => {
     const { result } = setup({ load, setFollows })
     await act(async () => answers[0]({ vendors: [{ ...acmeTile, followedComponentCount: 0 }] }))
 
-    act(() => result.current.follow({ ...acmeTile, followedComponentCount: 0 }))
+    act(() => result.current.follow(acmeTile))
 
     // The second load is still unanswered, so this count comes from the follow's own answer.
     await waitFor(() => expect(result.current.vendors?.[0].followedComponentCount).toBe(3))
@@ -214,5 +214,31 @@ describe('useCatalog', () => {
     await waitFor(() => expect(onSignedOut).toHaveBeenCalled())
     expect(result.current.failure).toBeNull()
     expect(result.current.loadFailed).toBe(false)
+  })
+
+  it('tells the screen after each saved follow change, and not after a failed one', async () => {
+    const onFollowsChanged = vi.fn()
+    const { result } = setup({ onFollowsChanged })
+    await loaded(result)
+
+    act(() => result.current.follow(nimbusTile))
+    await waitFor(() => expect(onFollowsChanged).toHaveBeenCalledTimes(1))
+    act(() => result.current.saveComponents(['a1']))
+    await waitFor(() => expect(onFollowsChanged).toHaveBeenCalledTimes(2))
+    act(() => result.current.openPicker(acmeTile))
+    await waitFor(() => expect(result.current.picker?.detail).not.toBeNull())
+    act(() => result.current.unfollow())
+    await waitFor(() => expect(onFollowsChanged).toHaveBeenCalledTimes(3))
+  })
+
+  it('does not tell the screen when a follow change fails', async () => {
+    const onFollowsChanged = vi.fn()
+    const { result } = setup({ onFollowsChanged, setFollows: vi.fn().mockRejectedValue(conflict) })
+    await loaded(result)
+
+    act(() => result.current.follow(nimbusTile))
+
+    await waitFor(() => expect(result.current.failure?.reason).toBe('limit'))
+    expect(onFollowsChanged).not.toHaveBeenCalled()
   })
 })
